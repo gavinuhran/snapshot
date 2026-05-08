@@ -18,7 +18,7 @@ import UIKit
 ///   - `GoogleOAuthClientID`        — full iOS client ID
 ///   - `GoogleOAuthRedirectScheme`  — reversed client ID, also registered in CFBundleURLTypes
 @MainActor
-final class GoogleAuthService: NSObject, ObservableObject {
+final class GoogleAuthService: ObservableObject {
 
     enum AuthError: LocalizedError {
         case missingConfiguration
@@ -50,17 +50,18 @@ final class GoogleAuthService: NSObject, ObservableObject {
     private static let tokenURL = URL(string: "https://oauth2.googleapis.com/token")!
 
     private var webAuthSession: ASWebAuthenticationSession?
-    private weak var presentationAnchorProvider: ASPresentationAnchor?
+    /// Holds the protocol conformance off-actor so AuthenticationServices'
+    /// nonisolated callback can resolve the anchor without crossing isolation.
+    private let presentationCoordinator = AuthPresentationCoordinator()
 
     var isSignedIn: Bool { tokens != nil }
 
-    override init() {
-        super.init()
+    init() {
         self.tokens = AuthStore.load()
     }
 
     func attachPresentationAnchor(_ window: UIWindow?) {
-        self.presentationAnchorProvider = window
+        presentationCoordinator.window = window
     }
 
     // MARK: - Public API
@@ -117,7 +118,7 @@ final class GoogleAuthService: NSObject, ObservableObject {
                 }
                 continuation.resume(returning: url)
             }
-            session.presentationContextProvider = self
+            session.presentationContextProvider = self.presentationCoordinator
             session.prefersEphemeralWebBrowserSession = false
             self.webAuthSession = session
             session.start()
@@ -268,18 +269,19 @@ final class GoogleAuthService: NSObject, ObservableObject {
 
 // MARK: - ASWebAuthenticationPresentationContextProviding
 
-extension GoogleAuthService: ASWebAuthenticationPresentationContextProviding {
-    nonisolated func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        // Fallback to a freshly-resolved key window if no anchor was attached.
-        if let anchor = MainActor.assumeIsolated({ self.presentationAnchorProvider }) {
-            return anchor
-        }
-        return MainActor.assumeIsolated {
-            UIApplication.shared.connectedScenes
-                .compactMap { $0 as? UIWindowScene }
-                .flatMap { $0.windows }
-                .first(where: { $0.isKeyWindow }) ?? ASPresentationAnchor()
-        }
+/// Tiny non-actor-isolated NSObject that owns the presentation anchor and
+/// fulfills `ASWebAuthenticationPresentationContextProviding`. Held by the
+/// (@MainActor) `GoogleAuthService` so the protocol's non-isolated callback
+/// can resolve the anchor without crossing actor boundaries.
+final class AuthPresentationCoordinator: NSObject, ASWebAuthenticationPresentationContextProviding {
+    weak var window: UIWindow?
+
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        if let window { return window }
+        return UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first(where: { $0.isKeyWindow }) ?? ASPresentationAnchor()
     }
 }
 

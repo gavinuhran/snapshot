@@ -12,6 +12,7 @@ struct SnapshotApp: App {
                 .environmentObject(environment.auth)
                 .environmentObject(environment.media)
                 .environmentObject(environment.uploads)
+                .environmentObject(environment.capture)
                 .preferredColorScheme(.dark)
                 .onAppear { environment.applicationDidLaunch() }
         }

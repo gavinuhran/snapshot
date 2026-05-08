@@ -7,8 +7,10 @@ import Combine
 /// so SwiftUI views can drive photo/video capture and reflect live state.
 ///
 /// Threading: configuration runs on a private serial `sessionQueue` to satisfy
-/// AVFoundation's threading rules; published state mutates on `@MainActor`.
-@MainActor
+/// AVFoundation's threading rules. The class itself is intentionally **not**
+/// `@MainActor` — that would conflict with the GCD-based session queue. Instead
+/// every `@Published` mutation hops to MainActor explicitly via
+/// `Task { @MainActor in ... }` so SwiftUI gets consistent main-thread updates.
 final class CaptureService: NSObject, ObservableObject {
 
     // MARK: - Published state
@@ -53,7 +55,7 @@ final class CaptureService: NSObject, ObservableObject {
         Task {
             let cameraAuthorized = await requestPermission(.video)
             _ = await requestPermission(.audio)
-            self.isAuthorized = cameraAuthorized
+            await MainActor.run { self.isAuthorized = cameraAuthorized }
             guard cameraAuthorized else { return }
             sessionQueue.async { [weak self] in
                 self?.configureSession()
@@ -93,6 +95,10 @@ final class CaptureService: NSObject, ObservableObject {
 
     func cycleFlash() {
         flash = flash.cycled()
+    }
+
+    func clearError() {
+        lastError = nil
     }
 
     /// Tap-to-focus / expose at a normalized point in `[0,1]^2` (camera coordinate space).

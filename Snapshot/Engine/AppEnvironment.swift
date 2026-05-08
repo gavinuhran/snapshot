@@ -41,14 +41,16 @@ final class AppEnvironment: ObservableObject {
 
         // Re-evaluate rollover and resume uploads each time the app foregrounds.
         NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
-            .sink { [weak self] _ in self?.applicationDidBecomeActive() }
+            .sink { [weak self] _ in
+                Task { @MainActor in self?.applicationDidBecomeActive() }
+            }
             .store(in: &cancellables)
 
         // Whenever sign-in state flips on, resume any pending uploads.
         auth.$tokens
             .sink { [weak self] tokens in
                 guard tokens != nil else { return }
-                self?.uploads.kick()
+                Task { @MainActor in self?.uploads.kick() }
             }
             .store(in: &cancellables)
     }
