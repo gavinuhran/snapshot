@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>UILaunchScreen</key>
+    <dict/>
+    <key>NSCameraUsageDescription</key>
+    <string>Snapshot uses the camera to capture today's photos and videos.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Snapshot uses the microphone to record audio for video clips.</string>
+    <key>GoogleOAuthClientID</key>
+    <string>YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com</string>
+    <key>GoogleOAuthRedirectScheme</key>
+    <string>com.googleusercontent.apps.YOUR_REVERSED_CLIENT_ID</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>com.googleusercontent.apps.YOUR_REVERSED_CLIENT_ID</string>
+            </array>
+            <key>CFBundleURLName</key>
+            <string>com.gavinuhran.Snapshot.GoogleOAuth</string>
+        </dict>
+    </array>
+</dict>
+</plist>

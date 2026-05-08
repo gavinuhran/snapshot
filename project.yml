@@ -1,0 +1,54 @@
+name: Snapshot
+options:
+  bundleIdPrefix: com.gavinuhran
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+
+targets:
+  Snapshot:
+    type: application
+    platform: iOS
+    sources:
+      - path: Snapshot
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+    info:
+      path: Snapshot/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSCameraUsageDescription: "Snapshot uses the camera to capture today's photos and videos."
+        NSMicrophoneUsageDescription: "Snapshot uses the microphone to record audio for video clips."
+        # Replace YOUR_REVERSED_CLIENT_ID with the reversed iOS OAuth Client ID from Google Cloud
+        # (e.g. com.googleusercontent.apps.123456789-abcdef). This registers the redirect scheme
+        # used by ASWebAuthenticationSession during Google sign-in.
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [com.googleusercontent.apps.YOUR_REVERSED_CLIENT_ID]
+            CFBundleURLName: com.gavinuhran.Snapshot.GoogleOAuth
+        # Build-time configuration consumed by GoogleAuthService at runtime.
+        # Replace with the iOS OAuth Client ID from Google Cloud Console.
+        GoogleOAuthClientID: "YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com"
+        GoogleOAuthRedirectScheme: "com.googleusercontent.apps.YOUR_REVERSED_CLIENT_ID"
+
+  SnapshotTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SnapshotTests
+        excludes:
+          - "**/.DS_Store"
+    dependencies:
+      - target: Snapshot
